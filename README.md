@@ -1,5 +1,8 @@
 # PrestaShop AI Toolkit
 
+![Built for PrestaShop](https://img.shields.io/badge/Built%20for-PrestaShop-DF0067?logo=prestashop&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Reusable instructions for AI assistants operating through the PrestaShop
 Webservice, maintained by Tecnoacquisti.com®.
 
@@ -79,8 +82,13 @@ can run the staged check automatically in each clone.
 
 ## Project status and license
 
-Initial development scaffold. A project license has not yet been selected by
-the owner. Select and add the approved license before public distribution.
+Initial development scaffold, licensed under the [MIT License](LICENSE).
 This repository does not change PrestaShop's licenses or bundle its source code.
 
 Support: [helpdesk@tecnoacquisti.com](mailto:helpdesk@tecnoacquisti.com).
+
+### ☕ Support My Work
+
+If you like what I do (or just feel like buying me a coffee ☕):
+
+[![Donate](https://img.shields.io/badge/PayPal-Donate-blue?logo=paypal)](https://www.paypal.com/paypalme/arteinformatica)

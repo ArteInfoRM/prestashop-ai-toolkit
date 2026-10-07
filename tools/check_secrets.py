@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Arte e Informatica di Loris Modena e C. s.a.s.
 """Check Git-visible files or staged contents without displaying secret values."""
 
 import argparse

@@ -33,7 +33,8 @@ On another PC repeat these steps or transfer your configuration using a private
 channel. Git intentionally does not synchronize local keys. Paths are resolved
 relative to the client file, so the client can also be invoked by absolute path.
 
-Before publishing, review Git-visible and staged files and select a license.
+Before publishing, review Git-visible and staged files and preserve the MIT
+license and copyright notices in LICENSE.
 Never initialize Git in a parent workspace or force-add local/. No Git remote,
 commit, tag or publication is created by the client.
 

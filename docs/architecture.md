@@ -33,4 +33,5 @@ fallback should occur. Do not apply legacy key validation to future OAuth2 secre
    endpoints and capabilities. Keep legacy support available.
 
 This initial scaffold does not claim end-to-end compatibility validation.
-GitHub publication and project license selection remain separate owner decisions.
+The owner selected the MIT license; its full text is in ../LICENSE.
+GitHub publication, tags and releases require the owner's direction.

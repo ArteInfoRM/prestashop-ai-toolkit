@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Arte e Informatica di Loris Modena e C. s.a.s.
 # Check staged contents, including accidentally forced local files.
 if command -v python3 >/dev/null 2>&1; then
     exec python3 tools/check_secrets.py --staged

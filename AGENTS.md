@@ -47,6 +47,7 @@ Docker containers, absolute paths or globally installed project instructions.
 - Run `python3 tools/check_secrets.py` before staging; use `--staged` before commit.
   Inspect Git status and the actual staged diff as well. A scan is not a guarantee.
 - Do not commit local data even if forcibly staged. Never publish a live key.
-- Do not choose a project license, publish, tag or create releases without the
-  owner's direction. License selection is pending; no license has been granted.
+- The owner selected MIT; the full license is in LICENSE. Preserve the copyright
+  and license notices. Do not change the license, publish, tag or create releases
+  without the owner's direction. Preserve any third-party licenses separately.
 - Request a commit message if the owner asks for a commit without supplying one.

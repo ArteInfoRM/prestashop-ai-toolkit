@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Arte e Informatica di Loris Modena e C. s.a.s.
 """Portable, read-only PrestaShop legacy Webservice client."""
 
 import argparse

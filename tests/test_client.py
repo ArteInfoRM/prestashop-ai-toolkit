@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Arte e Informatica di Loris Modena e C. s.a.s.
 """Offline checks for validation, request construction and credential handling."""
 
 import copy
