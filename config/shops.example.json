@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "sites": {
+    "shop-demo": {
+      "base_url": "https://demo.example.com/",
+      "api_type": "webservice",
+      "prestashop_version": "8.2",
+      "environment": "staging",
+      "shop_id": null,
+      "credentials": {
+        "read": {"api_key": "REPLACE_LOCALLY"},
+        "catalog-write": {"api_key": "REPLACE_LOCALLY"}
+      }
+    },
+    "shop-live": {
+      "base_url": "https://shop.example.com/prestashop/",
+      "api_type": "webservice",
+      "prestashop_version": "9.1",
+      "environment": "production",
+      "shop_id": null,
+      "credentials": {
+        "read": {"api_key": "REPLACE_LOCALLY"}
+      }
+    }
+  }
+}

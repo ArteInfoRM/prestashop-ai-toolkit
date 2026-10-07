@@ -1,0 +1,18 @@
+# Local credentials, responses, exports and working data.
+/local/
+.env
+.env.*
+!.env.example
+*.local.json
+*.pem
+*.key
+*.log
+*.zip
+/dist/
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

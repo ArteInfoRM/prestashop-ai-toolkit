@@ -1,0 +1,10 @@
+#!/bin/sh
+# Check staged contents, including accidentally forced local files.
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 tools/check_secrets.py --staged
+fi
+if command -v py >/dev/null 2>&1; then
+    exec py -3 tools/check_secrets.py --staged
+fi
+echo "Python 3.10+ is required for the secret check." >&2
+exit 1
