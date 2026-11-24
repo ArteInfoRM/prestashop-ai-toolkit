@@ -10,9 +10,19 @@ Docker containers, absolute paths or globally installed project instructions.
 2. Use `python3 tools/ps_api.py sites` to list configured aliases without keys.
 3. Select the site explicitly. Never infer a production target or apply one
    site's identifiers to another site. Ask only if the target remains ambiguous.
-4. Read docs/webservice.md, docs/multistore.md and the relevant workflow on demand.
-5. Use the bundled client. Its initial implementation supports reads only.
-   Do not bypass this limit with ad hoc authenticated curl calls or scripts.
+4. Use [the merchant request map](docs/merchant-requests.md) to resolve ambiguous catalog terms and select the CLI operation.
+   Read docs/webservice.md, docs/multistore.md and the relevant workflow on demand.
+   Consult docs/permissions.md when permission guidance is requested or needed
+   internally to diagnose access.
+5. Use the bundled client for authorized writes. Follow docs/workflows/products.md
+   for references, metadata, prices, copy, virtual drafts, deactivation, brands
+   and discounts. Use the image and stock workflows for uploads and additions.
+   Keep shop, language, IDs and permitted side effects explicit.
+   Use doctor for read-only diagnostics and --preview to inspect planned writes.
+   For category and feature associations, never infer complete visibility from a
+   successful GET or set complete_view_confirmed on your own. Obtain independent
+   confirmation of the full set across shops from the operator.
+   After an uncertain write, use verify-change before considering a retry.
 
 ## Credentials and data
 
@@ -35,8 +45,118 @@ Docker containers, absolute paths or globally installed project instructions.
   rejected by the client. See docs/architecture.md.
 - Discover real resources, permissions and schemas on the selected installation;
   do not assume identical support across versions or installed modules.
-- Multistore writes must eventually require explicit shop scope. Never silently
+- Multistore writes must require explicit shop scope. Never silently
   broaden a shop-scoped operation to the group or all shops.
+
+## Permission guidance on request
+
+- Explain permissions only when the user requests permission guidance. Do not
+  prepend or repeat a permission checklist for ordinary API operations.
+  When requested, name the Webservice resource rows and HTTP permission columns
+  to enable, where to configure them, and why each is needed. Use
+  docs/permissions.md and version-matched official documentation.
+- Separate essential permissions from optional discovery permissions. Recommend
+  GET alone for read tasks; do not request write access for an audit or preview.
+- For proposed writes, state the exact intended method (PUT or verified PATCH),
+  include GET for before/after checks, and leave unrelated permissions disabled.
+- Derive requirements from the actual task and target resources rather than
+  requesting all rights. Metadata fields are part of products/categories.
+- When giving requested permission guidance, explain that legacy resource-level
+  permissions do not restrict access to particular fields. Never claim that a
+  key is technically limited to SEO edits.
+- An explicitly authorized full catalog profile is documented in docs/permissions.md
+  and config/catalog-permissions.json. Do not reduce that profile to a task-specific
+  subset or expand another key automatically. Keep original shop associations.
+- Broad catalog rights do not authorize unrelated data changes and do not implement
+  unsupported client operations. Validate creation/deletion/activation workflows
+  before use; never issue destructive requests merely to test permissions.
+- Check the API root's method flags before using the key. Treat untested rights
+  as unverified and never send a write merely to test permission.
+- Distinguish API capability from client capability: this client's current
+  write implementation updates product references and selected-language meta
+  title/description, base prices excluding tax and appends product PNG images;
+  it also adds quantities to a verified shop-specific stock row.
+
+## Storefront HTML
+
+For shop content drafts and HTML class selection, follow the
+[storefront HTML workflow](docs/workflows/storefront-html.md). Resolve the
+active theme per shop and use the markup supported by the destination field.
+Let the active theme or child theme control typography and the overall appearance.
+Use semantic markup and existing theme classes. Omit font declarations from
+HTML drafts and leave editor typography controls at their theme defaults.
+
+## Product reference updates
+
+- Use `set-reference` only when the user authorizes a reference change on the
+  named product/site. Choose a valid reference if the user asks you to create it.
+- Require explicit shop scope. The command checks schema, collisions, method
+  flags and concurrent changes before one PUT, then verifies the reference and
+  the other returned product values, excluding the server update timestamp.
+- Snapshots are private under local/changes/. The legacy API has no atomic
+  conditional update here; the pre-write reread reduces, but cannot eliminate,
+  the race between reading and writing. Never retry an uncertain write blindly.
+- Use `set-meta` for authorized meta title/description changes in one language.
+  Resolve the language ID before writing; never guess it from the ID order.
+  Use factual product details, verified manufacturer sources for technical claims,
+  and the language of the selected translation. Do not invent availability or offers.
+  Preserve keywords, friendly URLs, product descriptions and other translations.
+  The command shares the scoped snapshots and verification path described above.
+- Follow docs/workflows/catalog-entities.md for physical drafts, categories, suppliers, features, option groups, values and combinations. Order writes remain outside the client.
+
+## Product base prices
+
+- Use `set-price` for an authorized base price change excluding tax. Resolve the
+  shop's default currency first; a price value alone does not specify a currency.
+- The CLI accepts a decimal point, up to six decimal places, and non-negative
+  values; it uses exact decimal arithmetic and the shared scoped PUT/snapshot
+  and verification path. Never calculate tax with binary floating-point numbers.
+- Preserve tax rules, ecotax, wholesale price, unit price, discounts and combination
+  impacts. Verify the existing tax rules before stating a tax-inclusive amount;
+  tax can vary with the customer's address and shop settings.
+
+## Product image uploads
+
+- Use `upload-image` only for an explicitly authorized image addition to the named
+  product/site. Keep the source image under ignored local/assets/.
+- Require explicit shop scope. Uploads append one PNG and preserve existing images
+  and cover. PrestaShop selects the first uploaded image as cover when none exists.
+- This path validates PNG framing, dimensions and size, verifies API rights and
+  target MIME support, snapshots the product and source, checks for concurrent
+  changes, then sends one multipart POST. Verify associations and image listing
+  afterward, along with unrelated product fields.
+- Never blindly retry a failed POST; an image may already have been created.
+  Do not replace/delete images or alter legends without explicit authorization.
+
+## Stock additions
+
+- Use `add-stock` only for an authorized positive addition to a named product/site.
+  An addition is a delta, not an instruction to overwrite the quantity with that number.
+- Resolve the stock row by product, combination and explicit shop. The stock row ID
+  is not the product ID. Require an existing combination for combination products.
+- The command supports shop-specific rows with id_shop_group=0 and depends_on_stock=0.
+  Shared/group stock and externally managed stock are not supported. Check shop group
+  stock sharing before writing; never broaden scope to other shops.
+- Preserve all other stock fields, save private before/request/after evidence, reread
+  before one PUT and verify afterward. The reread is not an atomic increment.
+  Never blindly retry an uncertain addition, as it may add the same amount twice.
+
+## Brands and specific prices
+
+- Use `set-brand` to associate an authorized brand. It reuses a unique matching
+  manufacturer or creates an active name-only manufacturer when absent, then
+  updates only id_manufacturer through the verified product PUT workflow.
+  New brands can be shared entities; do not invent descriptions or addresses.
+- Use `create-discount` for authorized shop-specific percentage discounts. Pass
+  explicit start/end timestamps in the shop's configured timezone and specify
+  the year. Inclusive end dates end at 23:59:59. Resolve missing scope from the task.
+- The command keeps the base price (price=-1), applies the percentage from quantity
+  one, and targets all currencies/countries/customer groups/customers/combinations
+  in the selected shop. Existing identical records are reused; overlapping product
+  discounts are rejected. Different discount contexts need another implementation.
+- POST creation can succeed even when verification fails. Inspect private evidence
+  and existing records before retrying. Brand creation and association are separate
+  writes; report partial completion truthfully rather than silently deleting a brand.
 
 ## Development and Git
 

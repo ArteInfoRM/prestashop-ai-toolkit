@@ -6,7 +6,9 @@ the actual shop before assuming that an operation is available.
 
 The endpoint is the shop installation root followed by `/api/`. Authentication
 uses the Webservice key as the Basic username and an empty password, over HTTPS.
-The client has no write command and does not retry requests automatically.
+The client supports GET, targeted product reference/metadata PUT operations and
+product image POST uploads and scoped stock additions via PUT. It does not retry
+requests automatically. See the products workflow before applying a product change.
 
 ```sh
 python3 tools/ps_api.py check --site shop-demo --credential read
@@ -35,10 +37,16 @@ key activation, resource GET permissions and forwarding of Authorization by
 the web server. For 404 verify the installation root and resource. Do not disable
 TLS verification or request broader permissions merely to avoid diagnosing an error.
 
-Future writes must use schema-aware XML construction, explicit authorization,
+Writes must use schema-aware XML construction, explicit authorization,
 minimal changes, local before/after evidence and a post-write GET. A local plan
 is only a preview: the legacy API does not provide a universal dry-run or atomic
 multi-record transaction. Do not emulate unimplemented writes in ad hoc scripts.
+
+`set-reference`, `set-meta` and `set-price` update product XML. `upload-image` appends a PNG
+through multipart POST; see [images](workflows/images.md). Their XML preserves base
+product fields and translations while omitting read-only values and unrelated
+virtual setters/associations. Resubmitting a virtual position or association can
+trigger unrelated side effects even when its original value is unchanged.
 
 References: [PS 1.7 Webservice](https://devdocs.prestashop-project.org/1.7/webservice/),
 [PS 8 Webservice](https://devdocs.prestashop-project.org/8/webservice/),

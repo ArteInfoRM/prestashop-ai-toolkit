@@ -20,9 +20,9 @@ contain exactly 32 ASCII letters/digits. Example placeholders are accepted for
 listing configuration but cannot be used to make requests. Unknown configuration
 fields, duplicate JSON keys and unsupported API types fail validation.
 
-A profile alias is not an authorization rule. `read` should use a GET-only key
-configured in PrestaShop; `catalog-write` anticipates future workflows and does
-not enable writes in the current client. All current requests are GET.
+Choose a GET-only key for inspection. A credential alias does not grant rights.
+For authorized writes use explicit shop scope and the permissions for the
+operation in the [catalog workflows](workflows/products.md).
 
 The client always requires `--site` and `--credential` for remote calls. Keys
 are read internally and sent using Basic authentication with an empty password.

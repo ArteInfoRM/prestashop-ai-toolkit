@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "profile": "catalog-management",
+  "catalog_resources": [
+    "products",
+    "categories",
+    "manufacturers",
+    "suppliers",
+    "product_suppliers",
+    "combinations",
+    "product_options",
+    "product_option_values",
+    "product_features",
+    "product_feature_values",
+    "specific_prices",
+    "specific_price_rules",
+    "tags",
+    "product_customization_fields",
+    "attachments",
+    "images",
+    "stock_availables"
+  ],
+  "catalog_methods": [
+    "GET",
+    "HEAD",
+    "POST",
+    "PUT",
+    "DELETE"
+  ],
+  "patch_on_supported_generic_resources": true,
+  "reference_resources": [
+    "languages",
+    "currencies",
+    "taxes",
+    "tax_rules",
+    "tax_rule_groups",
+    "shops",
+    "shop_groups",
+    "shop_urls",
+    "groups",
+    "countries",
+    "states",
+    "zones",
+    "carriers",
+    "image_types",
+    "stocks",
+    "stock_movements",
+    "stock_movement_reasons",
+    "warehouses",
+    "warehouse_product_locations"
+  ],
+  "reference_methods": [
+    "GET",
+    "HEAD"
+  ]
+}
