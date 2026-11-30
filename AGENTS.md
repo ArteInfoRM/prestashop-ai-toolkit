@@ -24,6 +24,19 @@ Docker containers, absolute paths or globally installed project instructions.
    confirmation of the full set across shops from the operator.
    After an uncertain write, use verify-change before considering a retry.
 
+## Bulk operations
+
+Apply the [bulk operations workflow](docs/workflows/bulk-operations.md) to
+every task that can generate sustained shop traffic, across all resources
+and methods. This includes read-only audits and exports, pagination, imports,
+synchronization, media transfers, repeated edits, verification and scheduled
+jobs. Apply it before enumeration or dispatch, even if each command touches
+only one item. Share the installation's request budget across runs, workers,
+credentials and assistants. Count every HTTP attempt. Use only supported,
+authorized operations and follow the resource-specific workflow as well.
+The bundled client has no shared limiter. Before an unattended production
+bulk run, enforce pacing at HTTP dispatch and persist progress for safe resume.
+
 ## Credentials and data
 
 - Let the client read local/shops.json. Do not print, attach or paste this file,
@@ -171,3 +184,9 @@ HTML drafts and leave editor typography controls at their theme defaults.
   and license notices. Do not change the license, publish, tag or create releases
   without the owner's direction. Preserve any third-party licenses separately.
 - Request a commit message if the owner asks for a commit without supplying one.
+
+## Software ZIP updates on Tecnoacquisti.com
+
+For every new software edition, including a first archive publication or a manually transferred ZIP, review the exact distributed package's PrestaShop compatibility declaration, release documentation and any merchant-confirmed support range. A maximum of `_PS_VERSION_` alone does not establish a supported upper bound. Resolve uncertain ranges for the product being released with the merchant. Leave deferred products and historical editions untouched until their next release.
+
+Read native catalog feature ID 1 (Compatibilità) on the associated product. If necessary, use the catalog workflow to assign the reviewed bilingual value while preserving all other feature associations and verifying the result. Never rename a shared feature value to change a single product. Put the same range in the new edition's note, preserving any additional release-specific information. For the GitHub publishing client pass the reviewed label with `--compatibility` and optional additional text with `--edition-note`. Verify the edition note and the product's compatibility after publication, including when publishing through the module's initial archive workflow.

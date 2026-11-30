@@ -13,6 +13,7 @@ assistant. No dependency on the original development workspace is required.
 ## Supported operations
 
 - Markdown instructions and workflows shared by AI assistants.
+- [Bulk operations policy](docs/workflows/bulk-operations.md) for all resources, including read-only and scheduled jobs.
 - Multiple sites and multiple credential profiles per site.
 - Python 3.10+ client using only the standard library.
 - Legacy Webservice on PrestaShop 1.7, 8 and 9; actual resource support is
