@@ -2,6 +2,7 @@
 
 ## [0.2.0] - 2026-11-30
 
+- Resolve publishing targets and compatibility settings from private installation configuration and document this convention for all integrations.
 - Add shared bulk operation guidelines for reads, writes and scheduled jobs, including traffic budgets, overload response and safe recovery.
 - Add a CLI to preview and publish existing GitHub releases through the shop module, with compatibility checks for software editions.
 

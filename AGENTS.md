@@ -37,11 +37,26 @@ authorized operations and follow the resource-specific workflow as well.
 The bundled client has no shared limiter. Before an unattended production
 bulk run, enforce pacing at HTTP dispatch and persist progress for safe resume.
 
+## Private installation configuration
+
+Keep all configuration specific to a merchant, shop or workstation under the
+ignored `local/` directory. Apply this rule to every client, script, workflow
+and future integration, including settings that are not secrets. Examples
+include real endpoints, site and credential aliases, shop-specific IDs and
+mappings, machine paths and deployment-specific environment variable names.
+Secrets may also be supplied at runtime through the environment.
+
+Keep tracked code, templates, documentation and test fixtures portable. Use
+fictional installations and placeholder values in examples. A tool that needs
+a real target must resolve it from private configuration and stop before making
+a request if it is missing. When reviewing a commit or release archive, check
+for operational references copied outside `local/` as well as for credentials.
+
 ## Credentials and data
 
 - Let the client read local/shops.json. Do not print, attach or paste this file,
   keys, Authorization headers or encoded credentials into prompts or commands.
-- Site and credential aliases can be shown. The credentials themselves cannot.
+- Operators can select their configured aliases in local CLI output. Use fictional aliases in shared material.
 - Keep responses, exports, plans and snapshots under ignored local/ directories.
 - Read only fields needed for the task. Orders and customers can contain personal
   data; avoid displaying complete records or writing them into tracked files.
@@ -185,8 +200,8 @@ HTML drafts and leave editor typography controls at their theme defaults.
   without the owner's direction. Preserve any third-party licenses separately.
 - Request a commit message if the owner asks for a commit without supplying one.
 
-## Software ZIP updates on Tecnoacquisti.com
+## Software ZIP updates
 
 For every new software edition, including a first archive publication or a manually transferred ZIP, review the exact distributed package's PrestaShop compatibility declaration, release documentation and any merchant-confirmed support range. A maximum of `_PS_VERSION_` alone does not establish a supported upper bound. Resolve uncertain ranges for the product being released with the merchant. Leave deferred products and historical editions untouched until their next release.
 
-Read native catalog feature ID 1 (Compatibilità) on the associated product. If necessary, use the catalog workflow to assign the reviewed bilingual value while preserving all other feature associations and verifying the result. Never rename a shared feature value to change a single product. Put the same range in the new edition's note, preserving any additional release-specific information. For the GitHub publishing client pass the reviewed label with `--compatibility` and optional additional text with `--edition-note`. Verify the edition note and the product's compatibility after publication, including when publishing through the module's initial archive workflow.
+For targets with catalog verification enabled, read the compatibility feature configured for that target on the associated product. If necessary, use the catalog workflow to assign the reviewed bilingual value while preserving all other feature associations and verifying the result. Never rename a shared feature value to change a single product. Put the same range in the new edition's note, preserving any additional release-specific information. For the GitHub publishing client pass the reviewed label with `--compatibility` and optional additional text with `--edition-note`. Verify the edition note and the product's compatibility after publication, including when publishing through the module's initial archive workflow.

@@ -1,5 +1,8 @@
 # Connections and credentials
 
+The [private installation configuration rule](../AGENTS.md#private-installation-configuration)
+applies to every integration, including non-secret connection settings.
+
 `config/shops.example.json` is tracked and contains placeholders only.
 `local/shops.json` is private, ignored and read by the client. All temporary
 responses, exports and future change plans also belong under local/.
@@ -41,3 +44,27 @@ is disclosed, revoke it at the shop and replace it locally; deleting a tracked
 file does not remove it from Git history.
 
 Reference: [Authentication](https://devdocs.prestashop-project.org/9/webservice/tutorials/testing-access/).
+
+## Release publishing targets
+
+Configure each authorized HTTPS origin and internal shop ID in the ignored
+file `local/publishing.json`. The publishing CLI looks up the origin of its
+endpoint argument and the value of `--shop` before making network requests.
+Configure alternate origins explicitly. The following values are examples:
+
+```json
+{
+  "https://shop.example.com": {
+    "2": {
+      "secret_env": "DEMO_RELEASE_SIGNING_KEY",
+      "catalog": {"site": "shop-demo", "credential": "read", "feature_id": 42}
+    }
+  }
+}
+```
+
+Set the configured environment variable privately. The catalog site and
+credential must exist in `local/shops.json` and match the selected shop ID.
+For a publisher that does not use catalog compatibility checks, explicitly
+set `catalog` to null. Keep operational aliases, feature IDs, signing variable
+names and connection details in private configuration.

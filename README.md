@@ -39,6 +39,10 @@ Run from the repository root (Windows: use `py -3` instead of `python3`):
 python3 tools/ps_api.py init
 ```
 
+Keep installation-specific settings for every integration in `local/`, which is
+excluded from Git and release archives. Shared examples use fictional targets.
+See the [project configuration rule](AGENTS.md#private-installation-configuration).
+
 Edit `local/shops.json` privately: replace the example URLs and keys with your
 own. Never paste the contents into a chat. Configure the Webservice and key
 permissions in each shop's back office first.

@@ -16,18 +16,37 @@ import zipfile
 
 import requests
 
-from ps_api import LegacyWebserviceClient, load_config, parse_xml
+from ps_api import CONFIG, LegacyWebserviceClient, load_config, parse_xml, unique_object
 
 
 def github(*args):
     return subprocess.check_output(["gh", *args], text=True)
 
 
-def check_shop_compatibility(shop, product, expected, feature_id, proposed=None):
-    site = load_config()["sites"]["tecnoacquisti"]
-    if site["shop_id"] != shop:
-        raise SystemExit("Catalog shop ID does not match the publication target.")
-    client = LegacyWebserviceClient(site, site["credentials"]["catalog-write"])
+def publishing_target(endpoint, shop):
+    target = urlsplit(endpoint)
+    if target.scheme != "https" or not target.hostname or target.username is not None or target.fragment:
+        raise ValueError("Use an HTTPS publishing URL without credentials or a fragment.")
+    with CONFIG.with_name("publishing.json").open(encoding="utf-8") as source:
+        origins = json.load(source, object_pairs_hook=unique_object)
+    profile = origins["https://" + target.netloc.lower()][str(shop)]
+    variable = profile["secret_env"]
+    if not isinstance(variable, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", variable):
+        raise ValueError("Invalid publishing secret variable name.")
+    key = os.environ.get(variable, "")
+    if not re.fullmatch("[0-9a-f]{64}", key):
+        raise ValueError("Set the signing secret in the configured environment variable.")
+    catalog = profile["catalog"]
+    if catalog is None:
+        return key, None, None
+    site = load_config()["sites"][catalog["site"]]
+    feature = catalog["feature_id"]
+    if site["shop_id"] != shop or type(feature) is not int or feature < 1:
+        raise ValueError("Invalid compatibility feature or shop scope.")
+    return key, LegacyWebserviceClient(site, site["credentials"][catalog["credential"]]), feature
+
+
+def check_shop_compatibility(client, product, expected, feature_id, proposed=None):
     record = parse_xml(client.get("products", product)).find("product")
     if record is None or record.findtext("id") != str(product):
         raise SystemExit("Cannot verify catalog product.")
@@ -62,10 +81,10 @@ def main():
     parser.add_argument("--keep-languages", action="store_true", help="Preserve the existing supported-language list")
     parser.add_argument("--publish", action="store_true", help="Apply the preview")
     args = parser.parse_args()
-    target = urlsplit(args.endpoint)
-    key = os.environ.get("ASL_PUBLISH_SECRET", "")
-    if target.scheme != "https" or not target.hostname or target.username or not re.fullmatch("[0-9a-f]{64}", key):
-        parser.error("Use an HTTPS endpoint and set ASL_PUBLISH_SECRET.")
+    try:
+        key, catalog_client, feature_id = publishing_target(args.endpoint, args.shop)
+    except (OSError, KeyError, TypeError, ValueError):
+        parser.error("Check local/publishing.json, the selected shop and the signing environment.")
     if not re.fullmatch(r"[\w-]+/[\w.-]+", args.repository) or not re.fullmatch(r"v?\d+\.\d+\.\d+", args.tag):
         parser.error("Invalid repository or version tag.")
     repo = json.loads(github("api", "repos/" + args.repository))
@@ -165,9 +184,8 @@ def main():
         payload = {**base, "action": action, "revision": state["revision"], "metadata": fields,
                    "request_id": secrets.token_hex(16)}
         note = None
-        shop_catalog = target.hostname in {"tecnoacquisti.com", "www.tecnoacquisti.com"}
         if action == "publish":
-            if shop_catalog and not args.compatibility:
+            if catalog_client is not None and not args.compatibility:
                 parser.error("Specify the PrestaShop compatibility verified for this release ZIP.")
             if args.compatibility:
                 if not re.fullmatch(r"PrestaShop [0-9]+(?:\.(?:[0-9]+|[xX]))*(?:\+|(?: (?:-|/) [0-9]+(?:\.(?:[0-9]+|[xX]))*)*)", args.compatibility):
@@ -175,9 +193,9 @@ def main():
                 note = args.compatibility
                 if args.edition_note:
                     note += ". " + args.edition_note
-                if shop_catalog:
-                    check_shop_compatibility(args.shop, state["product"], args.compatibility,
-                                             state.get("compatibility_feature_id", 1), fields.get("compatibility_value_ids"))
+                if catalog_client is not None:
+                    check_shop_compatibility(catalog_client, state["product"], args.compatibility,
+                                             state.get("compatibility_feature_id", feature_id), fields.get("compatibility_value_ids"))
             elif args.edition_note:
                 note = args.edition_note
             if note:
@@ -193,9 +211,9 @@ def main():
             mismatches = [k for k, v in fields.items() if verified.get(k) != (",".join(v) if k == "language" else v)]
             if mismatches or verified["revision"] != result["revision"] or verified["release"]["sha256"] != digest:
                 raise SystemExit("Publication read-back mismatch.")
-            if action == "publish" and shop_catalog:
-                check_shop_compatibility(args.shop, state["product"], args.compatibility,
-                                         verified.get("compatibility_feature_id", 1))
+            if action == "publish" and catalog_client is not None:
+                check_shop_compatibility(catalog_client, state["product"], args.compatibility,
+                                         verified.get("compatibility_feature_id", feature_id))
             print("Verified publication", verified["release"]["id_release"])
 
 
